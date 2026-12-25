@@ -498,7 +498,7 @@ function home(){
         <div>
           <span class="badge">ثالث ثانوي</span>
           <h1>الاختبارات</h1>
-          <p>العب التحدي، وصوّر نتيجتك وأرسلها لأصحابك.</p>
+          <p>نافس على الصدارة، وراجع أخطاءك قبل الاختبار.</p>
         </div>
       </div>
       <div class="player-bar">
@@ -574,13 +574,6 @@ function home(){
       bMathGuide.textContent='📘 رياضيات — مذاكرة وحلول الملف (40 سؤال)';
       bMathGuide.onclick=openMathStudy;
       box.append(bMathGuide);
-
-      S.forEach(([t,l])=>{
-        const b=document.createElement('button');
-        b.innerHTML='اختبار '+t+' ('+l.length+')';
-        b.onclick=()=>start(t,l,5);
-        box.append(b);
-      });
 
       const bEng=document.createElement('button');bEng.className='soon';
       bEng.innerHTML='إنجليزي <span class="soon-tag">قريباً</span>';
