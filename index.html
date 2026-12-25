@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>تحدي القمة: رياضيات ثالث ثانوي</title>
+<title>الاختبارات</title>
 <meta name="claude:search" content="لعبة أسئلة تفاعلية في رياضيات الثالث الثانوي من خمسة وثلاثين سؤالًا: اختيار من متعدد وصح وخطأ. فيها قلوب ونقاط وحذف إجابتين ومراجعة للأخطاء.">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -29,12 +29,12 @@ bdi{unicode-bidi:isolate}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
 svg{width:100%;height:84px;overflow:visible;margin:6px 0 2px}
 .x{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;color:var(--ink);box-shadow:0 4px 14px rgba(20,38,74,.05);display:flex;align-items:center;justify-content:space-between;gap:10px}
-#lb .x:nth-child(1){border-color:#e0a800;background:color-mix(in srgb,#e0a800 10%,var(--card))}
-#lb .x:nth-child(2){border-color:#9aa7bd;background:color-mix(in srgb,#9aa7bd 10%,var(--card))}
-#lb .x:nth-child(3){border-color:#c67c46;background:color-mix(in srgb,#c67c46 10%,var(--card))}
 .lb-rank{flex:0 0 auto;min-width:2.3rem;text-align:center;font-weight:900;font-size:1.15rem}
 .lb-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;text-align:start}
 .lb-pts{flex:0 0 auto;font-weight:900;color:var(--hi);white-space:nowrap}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.panel-head h2{margin:0}
 </style></head><body><main id="m"></main>
 <script>
 const M=[
@@ -85,7 +85,7 @@ const mix=a=>{a=[...a];for(let k=a.length;k>1;){const j=Math.random()*k--|0;[a[k
 function btn(html,fn,c){const b=document.createElement('button');b.innerHTML=html;b.onclick=fn;if(c)b.className=c;m.append(b);return b}
 function best(n,v){try{const k='peak-'+n,o=+localStorage.getItem(k)||0;if(v>o)localStorage.setItem(k,v);return Math.max(o,v||0)}catch(e){return v||0}}
 const DBURL='https://azooz-eab48-default-rtdb.firebaseio.com/'; // رابط Realtime Database
-let board=null,nick='',uid='';try{nick=localStorage.getItem('peak-nick')||'';uid=localStorage.getItem('peak-id')||''}catch(e){}
+let board=null,nick='',uid='',homeTab='play';try{nick=localStorage.getItem('peak-nick')||'';uid=localStorage.getItem('peak-id')||''}catch(e){}
 if(!nick){nick='عبدالعزيز محمد سلمان الخسافي';try{localStorage.setItem('peak-nick',nick)}catch(e){}}
 if(!uid){uid='p'+Math.random().toString(36).slice(2,12);try{localStorage.setItem('peak-id',uid)}catch(e){}}
 const url=path=>DBURL.replace(/\/+$/,'')+'/'+path+'.json';
@@ -99,12 +99,15 @@ if(!board.length)return add('ما فيه نتائج للحين. كن أول ال
 async function save(score,el){try{const old=await get('scores/'+uid);
 if(!old||score>old.score){const r=await fetch(url('scores/'+uid),{method:'PUT',body:JSON.stringify({name:nick||'عبدالعزيز محمد سلمان الخسافي',score})});if(!r.ok)throw 0}
 el.textContent='انحفظت مشاركتك. اللوحة تعرض أعلى نتيجة لك.'}catch(e){el.textContent='ما انحفظت النتيجة. تأكد من النت وصوّر الشاشة.'}}
-function home(){m.innerHTML='<h1>تحدي القمة</h1><p>العب التحدي، وصوّر نتيجتك وأرسلها لأصحابك.</p><input id="n" maxlength="20" placeholder="اسمك" aria-label="اسمك">';
+function home(){m.innerHTML='<h1>الاختبارات</h1><p>العب التحدي، وصوّر نتيجتك وأرسلها لأصحابك.</p><input id="n" maxlength="20" placeholder="اسمك" aria-label="اسمك">';
 const n=document.getElementById('n');n.value=nick;n.oninput=()=>{nick=n.value.trim();try{localStorage.setItem('peak-nick',nick)}catch(e){}};
-btn('تحدي الأصحاب (35 سؤال)',()=>nick?start('الكامل',S.flatMap(s=>s[1]),7):n.focus(),'go');
-if(DBURL){m.insertAdjacentHTML('beforeend','<h2>🏆 لوحة الصدارة</h2><div id="lb"></div>');drawBoard();loadBoard()}
-m.insertAdjacentHTML('beforeend','<h2>تدريب (ما يُحسب)</h2>');
-S.forEach(([t,l])=>btn(t+' ('+l.length+')',()=>start(t,l,5)));
+btn('اللعب',()=>nick?start('الكامل',S.flatMap(s=>s[1]),7):n.focus(),'go');
+const trainBox=document.createElement('section');trainBox.className='panel';
+trainBox.innerHTML='<div class="panel-head"><h2>تدريب</h2></div><div class="train-list"></div>';
+const trainList=trainBox.querySelector('.train-list');
+S.forEach(([t,l])=>{const b=document.createElement('button');b.innerHTML=t+' ('+l.length+')';b.onclick=()=>start(t,l,5);trainList.append(b)});
+m.append(trainBox);
+if(DBURL){const lbBox=document.createElement('section');lbBox.className='panel';lbBox.innerHTML='<div class="panel-head"><h2>🏆 الصدارة</h2></div><div id="lb"></div>';m.append(lbBox);drawBoard();loadBoard()}
 const s=btn(snd?'🔊 الصوت شغال':'🔇 الصوت مقفل',()=>{snd=!snd;s.innerHTML=snd?'🔊 الصوت شغال':'🔇 الصوت مقفل';play([660,880])})}
 function start(n,l,h){play([440,554,659]);name=n;L=mix(l);i=pts=run=0;hp=h;help=2;wrong=[];ask()}
 function ask(){const [q,o,x,isTF]=L[i],p=i/L.length,all=o.split('|');
@@ -125,4 +128,4 @@ btn('القائمة الرئيسية',home);scrollTo(0,0)}
 home();
 </script></body></html>
 
-<!-- v5 -->
+<!-- v7 -->
