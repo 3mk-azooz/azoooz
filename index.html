@@ -66,18 +66,24 @@ const f=s=>s.replace(/\$(.*?)\$/g,(_,a)=>'<bdi dir="ltr">'+math(a)+'</bdi>');
 const mix=a=>{a=[...a];for(let k=a.length;k>1;){const j=Math.random()*k--|0;[a[k],a[j]]=[a[j],a[k]]}return a};
 function btn(html,fn,c){const b=document.createElement('button');b.innerHTML=html;b.onclick=fn;if(c)b.className=c;m.append(b);return b}
 function best(n,v){try{const k='peak-'+n,o=+localStorage.getItem(k)||0;if(v>o)localStorage.setItem(k,v);return Math.max(o,v||0)}catch(e){return v||0}}
-let DB,uid,board=null,nick='';try{nick=localStorage.getItem('peak-nick')||''}catch(e){}
+const DBURL='https://azooz-eab48-default-rtdb.firebaseio.com/'; // رابط Realtime Database
+let board=null,nick='',uid='';try{nick=localStorage.getItem('peak-nick')||'';uid=localStorage.getItem('peak-id')||''}catch(e){}
+if(!uid){uid='p'+Math.random().toString(36).slice(2,12);try{localStorage.setItem('peak-id',uid)}catch(e){}}
+const url=path=>DBURL.replace(/\/+$/,'')+'/'+path+'.json';
+async function get(path){const r=await fetch(url(path),{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
+async function loadBoard(){try{board=Object.values(await get('scores')||{})}catch(e){board=null}drawBoard()}
 function drawBoard(){const el=document.getElementById('lb');if(!el)return;el.textContent='';
 const add=t=>{const d=document.createElement('p');d.className='x';d.textContent=t;el.append(d)};
 if(!board)return add('اللوحة غير متاحة الآن أو قيد التحميل.');
 if(!board.length)return add('ما فيه نتائج للحين. كن أول المتصدرين.');
 [...board].sort((a,b)=>b.score-a.score).slice(0,20).forEach((r,k)=>add((['🥇','🥈','🥉'][k]||k+1+'.')+' '+String(r.name).slice(0,20)+' : '+Number(r.score)+' نقطة'))}
-async function save(score,el){try{if(!DB||!uid)throw 0;const r=DB.doc('scores/'+uid),old=await r.get();
-if(!old.exists||score>old.data().score)await r.set({name:nick,score});el.textContent='انحفظت مشاركتك. اللوحة تعرض أعلى نتيجة لك.'}
-catch(e){el.textContent='ما انحفظت نتيجتك في اللوحة. صوّر الشاشة وأرسلها لأصحابك.'}}
+async function save(score,el){try{const old=await get('scores/'+uid);
+if(!old||score>old.score){const r=await fetch(url('scores/'+uid),{method:'PUT',body:JSON.stringify({name:nick||'لاعب',score})});if(!r.ok)throw 0}
+el.textContent='انحفظت مشاركتك. اللوحة تعرض أعلى نتيجة لك.'}catch(e){el.textContent='ما انحفظت النتيجة. تأكد من النت وصوّر الشاشة.'}}
 function home(){m.innerHTML='<h1>تحدي القمة</h1><p>العب التحدي، وصوّر نتيجتك وأرسلها لأصحابك.</p><input id="n" maxlength="20" placeholder="اسمك" aria-label="اسمك">';
 const n=document.getElementById('n');n.value=nick;n.oninput=()=>{nick=n.value.trim();try{localStorage.setItem('peak-nick',nick)}catch(e){}};
 btn('تحدي الأصحاب (35 سؤال)',()=>nick?start('الكامل',S.flatMap(s=>s[1]),7):n.focus(),'go');
+if(DBURL){m.insertAdjacentHTML('beforeend','<h2>🏆 لوحة الصدارة</h2><div id="lb"></div>');drawBoard();loadBoard()}
 m.insertAdjacentHTML('beforeend','<h2>تدريب (ما يُحسب)</h2>');
 S.forEach(([t,l])=>btn(t+' ('+l.length+')',()=>start(t,l,5)));
 const s=btn(snd?'🔊 الصوت شغال':'🔇 الصوت مقفل',()=>{snd=!snd;s.innerHTML=snd?'🔊 الصوت شغال':'🔇 الصوت مقفل';play([660,880])})}
@@ -92,9 +98,9 @@ if(ok){run++;pts+=10+Math.min(run-1,5)*2}else{run=0;hp--;b.className='no';wrong.
 if(!ok)play([220,160],'sawtooth');else play(run>2?[523,659,784,1047]:[660,988]);
 const d=document.createElement('p');d.className='x';d.setAttribute('role','status');d.innerHTML=(ok?(run>2?'🔥 '+run+' متتالية! ':'✅ أحسنت. '):'❌ مو صحيحة. ')+f(x);m.append(d);
 btn('التالي',()=>{i++;hp&&i<L.length?ask():end()},'go').scrollIntoView({block:'nearest'})}
-scrollTo(0,0)}
+btn('↩️ رجوع للقائمة',()=>{if(!i&&!pts||confirm('تطلع من الجولة؟ بتروح نقاطك.'))home()});scrollTo(0,0)}
 function end(){best(name,pts);setTimeout(()=>play(hp?[523,659,784,659,784,1047]:[392,330,262,196],'triangle'),250);m.innerHTML=`<h1>${!hp?'خلصت القلوب':wrong.length?'وصلت القمة 🚩':'علامة كاملة 🏆'}</h1><p>نقاطك: ${pts}. أجبت صح على ${i-wrong.length} من ${i}.</p>`;
-if(name==='الكامل'){const d=document.createElement('p');d.className='x';d.textContent='📸 '+nick+' جمع '+pts+' نقطة. صوّر الشاشة وتحدى أصحابك.';m.append(d)}
+if(name==='الكامل'){const d=document.createElement('p');d.className='x';m.append(d);if(DBURL){d.textContent='جاري الحفظ...';save(pts,d)}else d.textContent='📸 '+nick+' جمع '+pts+' نقطة. صوّر الشاشة وتحدى أصحابك.'}
 if(wrong.length){btn('أعد أسئلتي الخاطئة',()=>start('المراجعة',wrong,5),'go');m.insertAdjacentHTML('beforeend','<h2>راجع أخطاءك</h2>'+wrong.map(w=>`<p class="x">${f(w[0])}<br><b>${f(w[1].split('|')[0])}</b><br>${f(w[2])}</p>`).join(''))}
 btn('القائمة الرئيسية',home);scrollTo(0,0)}
 home();
