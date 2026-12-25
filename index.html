@@ -548,7 +548,7 @@ function home(){
       const box=document.createElement('section');box.className='panel';
       box.innerHTML='<h2>🎮 اختر مادة اللعب</h2><p>تبدأ بـ 10 نقاط مع 7 قلوب، وكل خطأ ينقص نقطة (الحد الأدنى 4).</p>';
       const bMath=document.createElement('button');bMath.className='go';bMath.textContent='رياضيات (35 سؤال)';
-      bMath.onclick=()=>{playMsg='';start('الكامل',S.flatMap(s=>s[1]),7)};
+      bMath.onclick=()=>{playMsg='';start('الكامل',[...M,...tf(T)],7)};
       box.append(bMath);
 
       const bEng=document.createElement('button');bEng.className='soon';
