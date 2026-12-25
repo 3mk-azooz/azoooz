@@ -294,7 +294,14 @@ const T=[
 ["الاختلاف المركزي للقطع $(y−1)²/10−(x−6)²/13=1$ أكبر من 1",1,"كل قطع زائد $e>1$"],
 ["المعادلة $3x²+6xy+3y²−4x+5y=12$ قطع مكافئ",1,"المميز $B²−4AC=0$"]];
 const tf=a=>a.map(([q,v,x])=>[q,v?"✓ صح|✗ خطأ":"✗ خطأ|✓ صح",x,1]);
-const S=[["المرحلة 1: اختيار من متعدد",M],["المرحلة 2: صح أو خطأ",tf(T)]];
+const E=[
+["أثبت صحة المتطابقة المثلثية: $sin(90°−θ)=cos θ$ باستعمال $sin(A−B)$","نبدأ من الطرف الأيسر: $sin(90°−θ)=sin 90° cos θ − cos 90° sin θ = (1)cos θ − (0)sin θ = cos θ$ وهو الطرف الأيمن."],
+["اكتب المعادلة $x²+4y²−6x−7=0$ على الصورة القياسية وحدد نوع القطع ومركزه","بإكمال المربع لـ $x$: $(x−3)²+4y²=16$ ثم بالقسمة على 16: $(x−3)²/16 + y²/4 = 1$. قطع ناقص أفقي، المركز $(3,0)$."],
+["هل للدالة $f(x)=(x+3)/(x−8)$ دالة عكسية؟ وإن وجدت فأوجدها وحدد قيود المجال","نعم، تحقق اختبار الخط الأفقي. العكسية: $f^{-1}(x)=(8x+3)/(x−1)$ والمجال $x≠1$."],
+["حل المعادلة $log_{3} x + log_{3}(x−3) = log_{3} 4$ وتحقق من الحل","$x(x−3)=4 \Rightarrow x²−3x−4=0 \Rightarrow x=4$ أو $x=−1$ (مرفوض لأن اللوغاريتم لا يقبل سالباً). الحل: $x=4$."],
+["اكتب معادلة القطع الزائد الذي رأساه $(±3,0)$ وخطا التقارب له $y=±(2/3)x$","المركز $(0,0)$، $a=3 \Rightarrow a²=9$، $b=2 \Rightarrow b²=4$. المعادلة: $x²/9 − y²/4 = 1$."]
+];
+const S=[["المرحلة 1: اختيار من متعدد",M],["المرحلة 2: صح أو خطأ",tf(T)],["المرحلة 3: مقالي محلول (بنك الـ 40)",E]];
 
 const PRESETS=['🧑‍🎓','🦊','🦁','🦅','🚀','⚡'];
 let AC,snd=true;
@@ -561,13 +568,32 @@ function home(){
       area.append(box);
     }else if(section==='train'){
       const box=document.createElement('section');box.className='panel';
-      box.innerHTML='<div class="panel-head"><h2>🎓 تدريب</h2></div>';
+      box.innerHTML='<div class="panel-head"><h2>🎓 تدريب المواد</h2></div><p>اختر المادة للمذاكرة ومراجعة الحلول النموذجية (40 سؤال محلول).</p>';
+
+      const bMathGuide=document.createElement('button');bMathGuide.className='go';
+      bMathGuide.textContent='📘 رياضيات — مذاكرة وحلول الملف (40 سؤال)';
+      bMathGuide.onclick=openMathStudy;
+      box.append(bMathGuide);
+
       S.forEach(([t,l])=>{
         const b=document.createElement('button');
-        b.innerHTML=t+' ('+l.length+')';
+        b.innerHTML='اختبار '+t+' ('+l.length+')';
         b.onclick=()=>start(t,l,5);
         box.append(b);
       });
+
+      const bEng=document.createElement('button');bEng.className='soon';
+      bEng.innerHTML='إنجليزي <span class="soon-tag">قريباً</span>';
+      bEng.onclick=()=>{const p=box.querySelector('#trMsg');if(p)p.textContent='تدريب الإنجليزي قريباً.'};
+      box.append(bEng);
+
+      const bChem=document.createElement('button');bChem.className='soon';
+      bChem.innerHTML='كيمياء <span class="soon-tag">قريباً</span>';
+      bChem.onclick=()=>{const p=box.querySelector('#trMsg');if(p)p.textContent='تدريب الكيمياء قريباً.'};
+      box.append(bChem);
+
+      const trMsg=document.createElement('p');trMsg.id='trMsg';trMsg.style.marginTop='8px';
+      box.append(trMsg);
       area.append(box);
     }else{
       const box=document.createElement('section');box.className='panel';
@@ -584,6 +610,26 @@ function home(){
   loadBoard();
 }
 
+
+function openMathStudy(){
+  const mcqCards=M.map((item,idx)=>`<div class="x col"><b>${idx+1}. ${f(item[0])}</b><br><span style="color:#8ff5c3">الإجابة: ${f(item[1].split('|')[0])}</span><br><span class="player-sub">التوضيح: ${f(item[2])}</span></div>`).join('');
+  const tfCards=T.map((item,idx)=>`<div class="x col"><b>${idx+1}. ${f(item[0])}</b><br><span style="color:#ffe285">الحكم: ${item[1]?'✓ صح':'✗ خطأ'}</span><br><span class="player-sub">التوضيح: ${f(item[2])}</span></div>`).join('');
+  const esCards=E.map((item,idx)=>`<div class="x col"><b>${idx+1}. ${f(item[0])}</b><br><span style="color:#b8c5eb">${f(item[1])}</span></div>`).join('');
+  m.innerHTML=`
+    <section class="panel">
+      <div class="panel-head"><h2>📘 مذاكرة الرياضيات (40 سؤال محلول)</h2><button type="button" class="edit-btn" id="backTrainBtn">رجوع</button></div>
+      <p>بنك الأسئلة الشامل — ثالث ثانوي (ف1)، النسخة المحلولة بالكامل.</p>
+      <h2>أولاً: اختيار من متعدد (25)</h2>${mcqCards}
+      <h2>ثانياً: صح أو خطأ (10)</h2>${tfCards}
+      <h2>ثالثاً: أسئلة مقالية (5)</h2>${esCards}
+      <button type="button" class="go" id="startQuizFromStudy">ابدأ اختبار الرياضيات الآن</button>
+    </section>
+  `;
+  document.getElementById('backTrainBtn').onclick=()=>{section='train';home()};
+  document.getElementById('startQuizFromStudy').onclick=()=>start('الكامل',S.flatMap(s=>s[1]),7);
+  scrollTo(0,0);
+}
+
 function start(n,l,h){
   play([440,554,659]);name=n;L=mix(l);i=run=0;pts=10;hp=h;help=2;wrong=[];
   stats.plays=(stats.plays||0)+1;
@@ -592,7 +638,23 @@ function start(n,l,h){
 }
 
 function ask(){
-  const [q,o,x,isTF]=L[i],p=((i+1)/L.length)*100,all=o.split('|');
+  const row=L[i],p=((i+1)/L.length)*100;
+  if(row.length===2){
+    const [q,ans]=row;
+    m.innerHTML=`
+      <div class="bar"><span>⭐ ${pts}</span><span>${i+1}/${L.length}</span><span>${'❤️'.repeat(hp)}</span></div>
+      <div class="prog-wrap" aria-hidden="true"><div class="prog-clock">🕒</div><div class="prog-track"><div class="prog-fill" style="width:${p}%"></div></div></div>
+      <div class="q-wrap"><div class="q-bulb">📘</div><p class="q">${f(q)}</p></div>`;
+    const sol=document.createElement('div');sol.className='x col';sol.style.display='none';
+    sol.innerHTML='<b style="color:#8ff5c3">الحل النموذجي:</b><br>'+f(ans);
+    m.append(sol);
+    btn('إظهار الحل النموذجي',()=>{sol.style.display='block';play([660,880])},'secondary');
+    btn(i+1<L.length?'التالي':'إنهاء الجولة',()=>{i++;i<L.length?ask():end()},'go');
+    const backBtn=btn('↩️ رجوع للقائمة',()=>{confirmSheet('تطلع من الجولة؟','بتروح نقاطك الحالية في هذه الجولة.','موافق','إلغاء',home)});
+    backBtn.type='button';
+    scrollTo(0,0);return;
+  }
+  const [q,o,x,isTF]=row,all=o.split('|');
   m.innerHTML=`
     <div class="bar"><span>⭐ ${pts}</span><span>${i+1}/${L.length}</span><span>${'❤️'.repeat(hp)}</span></div>
     <div class="prog-wrap" aria-hidden="true">
