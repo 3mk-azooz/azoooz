@@ -321,6 +321,25 @@ input:focus{outline:none;border-color:#8fb0ff}
 .ws button.no{background:#ffdfe2;color:#b3202f}
 .ws-note{padding:7px 10px;font-size:.85rem;font-weight:700;background:#e6f6ec;color:#0f6b3a;border-top:1px solid #9db0dc}
 .ws-note.err{background:#ffecee;color:#a11d2b}
+.ex{overflow-x:auto;border-radius:6px}
+.pg{width:880px;background:#fff;color:#1b1f2a;padding:48px 48px 20px;margin-bottom:14px;font:18px/1.6 Tajawal,Tahoma,sans-serif}
+.pg table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:14px}
+.pg td,.pg th{border:1px solid #8ea6d8;padding:6px 10px;vertical-align:middle;text-align:start}
+.pg .hd td{border:2px solid #1b365d;text-align:center;font-weight:800;color:#1b365d}
+.pg h3{color:#1b365d;font-size:21px;border-inline-start:5px solid #1b365d;padding-inline-start:10px;margin:14px 0}
+.pg .n{width:48px;text-align:center;font-weight:900;background:#dae3f3;color:#1b365d}
+.pg .qt{font-weight:800;background:#f7f9fd}
+.pg .sol{background:#f1f5fb;color:#1f4e79;font-size:16px}
+.pg .op{padding:0;height:1px}
+.pg button{margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;color:#1b1f2a;font:400 18px Tajawal,Tahoma,sans-serif;height:100%;min-height:42px;text-align:start;padding:6px 10px}
+.pg button:hover:not(:disabled){background:#eef2fc;transform:none}
+.pg .op button{display:block}
+.pg button.ok{background:#e2efda;color:#14532d;font-weight:900}
+.pg button.no{background:#fce4d6;color:#a40000;font-weight:900}
+.pg .tfa{text-align:center;padding:0}
+.pg .tfa button{text-align:center;font-size:22px}
+.pg th{background:#17375e;color:#fff;text-align:center}
+.pg .num{text-align:center;color:#555;font-size:15px}
 </style></head><body>
 <main id="m"></main>
 <button id="soundFab" class="sound-fab" type="button" aria-label="تبديل الصوت"></button>
@@ -364,15 +383,6 @@ const T=[
 ["الاختلاف المركزي للقطع $(y−1)²/10−(x−6)²/13=1$ أكبر من 1",1,"كل قطع زائد $e>1$"],
 ["المعادلة $3x²+6xy+3y²−4x+5y=12$ قطع مكافئ",1,"المميز $B²−4AC=0$"]];
 const tf=a=>a.map(([q,v,x])=>[q,v?"✓ صح|✗ خطأ":"✗ خطأ|✓ صح",x,1]);
-const E=[
-["أثبت صحة المتطابقة المثلثية: $sin(90°−θ)=cos θ$ باستعمال $sin(A−B)$","نبدأ من الطرف الأيسر: $sin(90°−θ)=sin 90° cos θ − cos 90° sin θ = (1)cos θ − (0)sin θ = cos θ$ وهو الطرف الأيمن."],
-["اكتب المعادلة $x²+4y²−6x−7=0$ على الصورة القياسية وحدد نوع القطع ومركزه","بإكمال المربع لـ $x$: $(x−3)²+4y²=16$ ثم بالقسمة على 16: $(x−3)²/16 + y²/4 = 1$. قطع ناقص أفقي، المركز $(3,0)$."],
-["هل للدالة $f(x)=(x+3)/(x−8)$ دالة عكسية؟ وإن وجدت فأوجدها وحدد قيود المجال","نعم، تحقق اختبار الخط الأفقي. العكسية: $f^{-1}(x)=(8x+3)/(x−1)$ والمجال $x≠1$."],
-["حل المعادلة $log_{3} x + log_{3}(x−3) = log_{3} 4$ وتحقق من الحل","$x(x−3)=4 \Rightarrow x²−3x−4=0 \Rightarrow x=4$ أو $x=−1$ (مرفوض لأن اللوغاريتم لا يقبل سالباً). الحل: $x=4$."],
-["اكتب معادلة القطع الزائد الذي رأساه $(±3,0)$ وخطا التقارب له $y=±(2/3)x$","المركز $(0,0)$، $a=3 \Rightarrow a²=9$، $b=2 \Rightarrow b²=4$. المعادلة: $x²/9 − y²/4 = 1$."]
-];
-const S=[["المرحلة 1: اختيار من متعدد",M],["المرحلة 2: صح أو خطأ",tf(T)],["المرحلة 3: مقالي محلول (بنك الـ 40)",E]];
-
 const PRESETS=['🧑‍🎓','🦊','🦁','🦅','🚀','⚡'];
 let AC,snd=true;
 try{const savedSnd=localStorage.getItem('peak-snd');if(savedSnd!==null)snd=savedSnd==='1'}catch(e){}
@@ -679,10 +689,10 @@ function home(){
       area.append(box);
     }else if(section==='train'){
       const box=document.createElement('section');box.className='panel';
-      box.innerHTML='<div class="panel-head"><h2>🎓 تدريب المواد</h2></div><p>اختر المادة للمذاكرة ومراجعة الحلول النموذجية (40 سؤال محلول).</p>';
+      box.innerHTML='<div class="panel-head"><h2>🎓 تدريب المواد</h2></div><p>اختر المادة للمذاكرة ومراجعة الحلول النموذجية (35 سؤال محلول).</p>';
 
       const bMathGuide=document.createElement('button');bMathGuide.className='go';
-      bMathGuide.textContent='📘 رياضيات — مذاكرة وحلول الملف (40 سؤال)';
+      bMathGuide.textContent='📘 رياضيات — مذاكرة وحلول الملف (35 سؤال)';
       bMathGuide.onclick=openMathStudy;
       box.append(bMathGuide);
 
@@ -718,14 +728,12 @@ function home(){
 function openMathStudy(){
   const mcqCards=M.map((item,idx)=>`<div class="x col"><b>${idx+1}. ${f(item[0])}</b><br><span style="color:#8ff5c3">الإجابة: ${f(item[1].split('|')[0])}</span><br><span class="player-sub">التوضيح: ${f(item[2])}</span></div>`).join('');
   const tfCards=T.map((item,idx)=>`<div class="x col"><b>${idx+1}. ${f(item[0])}</b><br><span style="color:#ffe285">الحكم: ${item[1]?'✓ صح':'✗ خطأ'}</span><br><span class="player-sub">التوضيح: ${f(item[2])}</span></div>`).join('');
-  const esCards=E.map((item,idx)=>`<div class="x col"><b>${idx+1}. ${f(item[0])}</b><br><span style="color:#b8c5eb">${f(item[1])}</span></div>`).join('');
   m.innerHTML=`
     <section class="panel">
-      <div class="panel-head"><h2>📘 مذاكرة الرياضيات (40 سؤال محلول)</h2><button type="button" class="edit-btn" id="backTrainBtn">رجوع</button></div>
+      <div class="panel-head"><h2>📘 مذاكرة الرياضيات (35 سؤال محلول)</h2><button type="button" class="edit-btn" id="backTrainBtn">رجوع</button></div>
       <p>بنك الأسئلة الشامل — ثالث ثانوي (ف1)، النسخة المحلولة بالكامل.</p>
       <h2>أولاً: اختيار من متعدد (25)</h2>${mcqCards}
       <h2>ثانياً: صح أو خطأ (10)</h2>${tfCards}
-      <h2>ثالثاً: أسئلة مقالية (5)</h2>${esCards}
       <button type="button" class="go" id="startQuizFromStudy">ابدأ اختبار الرياضيات الآن</button>
     </section>
   `;
@@ -737,59 +745,124 @@ function openMathStudy(){
 // ترتيب الخيارات مثل الورقة الأصلية
 const ORD='0123 0123 0123 0123 1023 1023 1023 1023 1023 0123 1023 1023 1203 1203 1203 1230 1023 0123 0123 0123 1230 1230 1023 1203 0123'.split(' ');
 
+// نص الأسئلة كما في الورقة
+const PQ=`الدالة $f(x) = x⁵ + 4x$ تُصنَّف بأنها:
+إذا كانت $f(x) = x − 3$ , $g(x) = x + 3$ فأوجد $(f · g)(x) =$
+أي الدوال التالية تمثل الدالة العكسية للدالة $f(x) = 2x + 9$ ؟
+مجال الدالة $f(x) = 8x / √(2x + 6)$ هو:
+حل المعادلة الأسية $5^{2x+1} = 125$ هو $x$ تساوي:
+قيمة $log_{10} 0.001$ تساوي:
+الصورة الأسية $10³ = 1000$ تكافئ الصورة اللوغاريتمية:
+حل المعادلة $log_{5} x = 4$ هو $x$ تساوي:
+ما حل المعادلة $log_{4} 16 − log_{4} x = log_{4} 8$ ؟
+العبارة $[(cos θ / sin θ) × tan θ] / cot θ$ تكافئ:
+العبارة $cot²θ sin²θ$ تكافئ:
+العبارة $(1 − sin²θ) cos²θ$ تكافئ:
+طول الوتر البؤري للقطع المكافئ $(y − 5)² = 8(x − 3)$ هو:
+ما اتجاه القطع المكافئ $x² = 3(y − 2)$ ؟
+القطع الناقص الذي اختلافه المركزي $e = 0$ عبارة عن ......
+أي العلاقات الآتية متماثلة حول المحور $x$ ؟
+ما الدالة الرئيسة (الأم) للدالة $g(x) = −(x + 3)³$ ؟
+متوسط معدل التغير للدالة $f(x) = −x⁴ + 3x$ في الفترة $[−2, 6]$ يساوي:
+ما قيمة $log_{4} (1 / 64)$ ؟
+حل المعادلة الأسية $8^{c+1} = 16^{2c+3}$ هو $c$ تساوي:
+أي من العبارات الآتية تكافئ $sin θ + cos θ cot θ$ ؟
+ما القيمة الدقيقة لـ $sin θ$ إذا كان $cos θ = −3 / 5$ ، حيث $90° < θ < 180°$ ؟
+ما قيمة $tan (π / 8)$ ؟
+ما قيمة $c$ التي تجعل منحنى المعادلة $4x² + cy² + 2x − 2y − 18 = 0$ دائرةً؟
+ما المعادلة التي تمثل قطعًا مكافئًا رأسه عند النقطة $(2, 2)$ ، ويمر بالنقطة $(0, 6)$ ؟`.split('\n');
+const PT=`الدالة $y = 5^{x−2}$ تمثل إزاحة لمنحنى الدالة $y = 5^{x}$ وحدتان لليمين.
+$log_{x} (a / b) = log_{x} a − log_{x} b$
+$log_{b} b = b$
+قيمة $log 3.3$ لأقرب جزء من عشرة آلاف هو $0.5185$.
+العلاقة $x = y² − 5$ تمثل دالة $y$ في $x$.
+للدالة $f(x) = (x − 3) / (x² − 9)$ عدم اتصال قابل للإزالة عند $x = 3$.
+الصورة الأسية للمعادلة اللوغاريتمية $log_{9} 27 = 3 / 2$ هي $9^{3/2} = 27$.
+القيمة الدقيقة لـ $cos (−225°)$ تساوي $√2 / 2$.
+الاختلاف المركزي للقطع الزائد $[(y − 1)² / 10] − [(x − 6)² / 13] = 1$ أكبر من $1$.
+المعادلة $3x² + 6xy + 3y² − 4x + 5y = 12$ تمثل قطعًا مكافئًا.`.split('\n');
+
 function openPaper(key,label,list,isFull){
   play([440,554,659]);t0=Date.now();
   stats.plays=(stats.plays||0)+1;
   try{localStorage.setItem('peak-stats',JSON.stringify(stats))}catch(e){}
-  let score=10,answered=0,correct=0,wrongList=[],section_='';
+  let score=10,answered=0,correct=0,wrongList=[],big=false;
   const total=list.length;
-  m.innerHTML=`
-    <div class="bar"></div>
-    <section class="paper-sheet">
-      <div class="paper-toolbar"><b style="color:#ffe285">${label}</b><button type="button" class="edit-btn" id="paperBackBtn">رجوع</button></div>
-      <div class="ws" id="ws"></div>
-      <button type="button" class="go" id="paperFinishBtn">إنهاء الورقة وعرض النتيجة</button>
-    </section>`;
+  m.innerHTML=`<div class="bar"></div>
+    <div class="paper-toolbar" style="margin-top:12px"><button type="button" class="edit-btn" id="paperBackBtn">رجوع</button><button type="button" class="edit-btn" id="zoomBtn">🔍 تكبير</button></div>
+    <div class="ex" id="ex"></div>
+    <button type="button" class="go" id="paperFinishBtn">تسليم الورقة</button>`;
+  const ex=document.getElementById('ex');
   const bar=()=>{m.querySelector('.bar').innerHTML=`<span>⭐ ${score}</span><span>${answered}/${total}</span><span>📄 ورقي</span>`};
-  bar();
+  const fit=()=>{const z=ex.clientWidth/880*(big?2:1);ex.querySelectorAll('.pg').forEach(x=>x.style.zoom=z)};
+  document.getElementById('zoomBtn').onclick=e=>{big=!big;e.target.textContent=big?'🔍 تصغير':'🔍 تكبير';fit()};
   document.getElementById('paperBackBtn').onclick=()=>{
     if(!answered){home();return}
     confirmSheet('تطلع من الورقة؟','بتروح نقاطك الحالية في هذه الورقة.','موافق','إلغاء',home);
   };
-  const ws=document.getElementById('ws');
-  list.forEach(row=>{
-    const [q,o,x,isTF]=row,opts=o.split('|'),right=opts[0];
-    const title=isTF?'صح أو خطأ':'اختر الإجابة الصحيحة';
-    if(title!==section_){section_=title;ws.insertAdjacentHTML('beforeend',`<h3>${title}</h3>`)}
-    const n=isTF?T.findIndex(t=>t[0]===q):M.indexOf(row);
-    const choices=isTF?['✓ صح','✗ خطأ']:[...ORD[n]].map(k=>opts[+k]);
-    const box=document.createElement('div');box.className='ws-q';
-    box.innerHTML=`<div class="ws-head">${n+1}. ${f(q)}</div><div class="ws-opts"></div>`;
-    const optBox=box.lastElementChild;
-    choices.forEach((text,k)=>{
-      const b=document.createElement('button');b.type='button';
-      b.innerHTML=(isTF?'':['أ','ب','ج','د'][k]+') ')+f(text);
+  const el=(tag,html,c)=>{const d=document.createElement(tag);d.innerHTML=html||'';if(c)d.className=c;return d};
+  const mark=(ok,row)=>{
+    answered++;
+    if(ok){correct++;play([660,988])}else{score=Math.max(4,score-1);wrongList.push(row);play([220,160],'sawtooth')}
+    bar();
+  };
+  const mc=list.filter(r=>!r[3]),tfs=list.filter(r=>r[3]);
+  const page=k=>{const d=el('div','','pg');d.dataset.p=k;ex.append(d);return d};
+  const pages={};
+  const pageFor=k=>pages[k]||(pages[k]=page(k));
+  mc.forEach(row=>{
+    const n=M.indexOf(row),pn=n<7?1:n<17?2:3,pg=pageFor(pn);
+    if(!pg.firstChild){
+      if(pn===1)pg.innerHTML=`<table class="hd"><tr><td>المملكة العربية السعودية<br>وزارة التعليم<br>الإدارة العامة للتعليم – المرحلة الثانوية</td><td>بنك الأسئلة الشامل ومراجعة الاختبار النهائي<br>الفصل الدراسي الأول – العام الدراسي 1448 هـ</td><td><b>المادة:</b> الرياضيات (3-1)<br><b>الصف:</b> الثالث الثانوي (نظام المسارات)<br>اسم الطالب: ${esc(nick)}</td></tr></table>`;
+      if(n===0||n===17)pg.insertAdjacentHTML('beforeend','<h3>السؤال الأول: اختر الإجابة الصحيحة فيما يلي'+(n===0?' (25 فقرة):':' (تابع):')+'</h3>');
+    }
+    const right=row[1].split('|')[0],ch=[...ORD[n]].map(k=>row[1].split('|')[+k]);
+    const t=el('table',`<colgroup><col style="width:48px"><col><col><col><col></colgroup><tr><td class="n" rowspan="3">${n+1}</td><td class="qt" colspan="4">${f(PQ[n])}</td></tr><tr></tr><tr hidden><td class="sol" colspan="4"></td></tr>`);
+    const tr=t.querySelectorAll('tr'),bs=[];
+    ch.forEach((text,k)=>{
+      const td=el('td','','op'),b=el('button',['أ','ب','ج','د'][k]+') '+f(n===2?'$f^{−1}(x) = '+text.slice(1):text));
+      b.type='button';
+      b.onclick=()=>{
+        bs.forEach((z,j)=>{z.disabled=true;if(ch[j]===right)z.className='ok'});
+        if(text!==right)b.className='no';
+        tr[2].hidden=false;tr[2].firstChild.innerHTML=(text===right?'✅ ':'❌ الصحيح: <b>'+f(right)+'</b> — ')+'<b>الحل:</b> '+f(row[2]);
+        mark(text===right,row);
+      };
+      bs.push(b);td.append(b);tr[1].append(td);
+    });
+    pg.append(t);
+  });
+  let tb;
+  tfs.forEach(row=>{
+    const n=T.findIndex(t=>t[0]===row[0]),pn=n?4:3,pg=pageFor(pn);
+    if(!tb||tb.parentNode.parentNode!==pg){
+      if(!n)pg.insertAdjacentHTML('beforeend','<h3>السؤال الثاني: ضع علامة ( ✓ ) أمام العبارة الصحيحة وعلامة ( ✗ ) أمام العبارة الخاطئة:</h3>');
+      const t=el('table','<colgroup><col style="width:48px"><col><col style="width:130px"></colgroup><tbody><tr><th>م</th><th>العبارة</th><th>الإجابة</th></tr></tbody>');
+      pg.append(t);tb=t.querySelector('tbody');
+    }
+    const r=el('tr',`<td class="n">${n+1}</td><td class="qt">${f(PT[n])}<div></div></td><td class="tfa"></td>`),bs=[];
+    const right=row[1].split('|')[0];
+    ['✓ صح','✗ خطأ'].forEach((text,k)=>{
+      const b=el('button',k?'✗':'✓');b.type='button';b.style.width='50%';b.style.display='inline-block';b.setAttribute('aria-label',text);
       b.onclick=()=>{
         const ok=text===right;
-        answered++;
-        [...optBox.children].forEach((z,j)=>{z.disabled=true;if(choices[j]===right)z.className='ok'});
-        const note=document.createElement('div');note.className='ws-note'+(ok?'':' err');
-        if(ok){correct++;play([660,988])}
-        else{b.className='no';score=Math.max(4,score-1);wrongList.push(row);play([220,160],'sawtooth')}
-        note.innerHTML=(ok?'✅ صح — ':'❌ غلط — الصحيح: <b>'+f(right)+'</b> | ')+f(x);
-        box.append(note);
-        bar();
+        bs.forEach(z=>z.disabled=true);
+        bs[right.startsWith('✓')?0:1].className='ok';if(!ok)b.className='no';
+        r.querySelector('div').innerHTML=`<div class="sol">${ok?'✅':'❌'} <b>التوضيح:</b> ${f(row[2])}</div>`;
+        mark(ok,row);
       };
-      optBox.append(b);
+      bs.push(b);r.lastChild.append(b);
     });
-    ws.append(box);
+    tb.append(r);
   });
+  Object.values(pages).forEach(pg=>pg.insertAdjacentHTML('beforeend',`<div class="num">صفحة ${pg.dataset.p} من 4</div>`));
+  bar();fit();
   const finish=()=>{
     const done=answered===total;
     if(done)best(key,score);
     m.innerHTML=`<section class="panel"><h1>نتيجة الورقة</h1><p>${done?'نقاطك: '+score+' من 10. ':'ما كملت الورقة، فما تنحسب نقاطها. '}أجبت صح على ${correct} من ${total}.</p></section>`;
     if(done&&isFull&&DBURL){
-      const d=document.createElement('p');d.className='x col';d.textContent='جاري الحفظ...';m.append(d);save(score,d);
+      const d=el('p','جاري الحفظ...','x col');m.append(d);save(score,d);
     }
     if(wrongList.length){
       m.insertAdjacentHTML('beforeend','<h2>راجع أخطاءك</h2>'+wrongList.map(w=>`<p class="x col">${f(w[0])}<br><b>${f(w[1].split('|')[0])}</b><br>${f(w[2])}</p>`).join(''));
@@ -799,7 +872,7 @@ function openPaper(key,label,list,isFull){
   };
   document.getElementById('paperFinishBtn').onclick=()=>{
     if(answered===total){finish();return}
-    confirmSheet('ما كملت الحل','باقي '+(total-answered)+' أسئلة، ولو أنهيت الحين ما تنحفظ نتيجتك.','إنهاء','أكمل الحل',finish);
+    confirmSheet('ما كملت الحل','باقي '+(total-answered)+' أسئلة، ولو سلمت الحين ما تنحفظ نتيجتك.','تسليم','أكمل الحل',finish);
   };
   scrollTo(0,0);
 }
@@ -813,21 +886,6 @@ function start(n,l,h){
 
 function ask(){
   const row=L[i],p=((i+1)/L.length)*100;
-  if(row.length===2){
-    const [q,ans]=row;
-    m.innerHTML=`
-      <div class="bar"><span>⭐ ${pts}</span><span>${i+1}/${L.length}</span><span>${'❤️'.repeat(hp)}</span></div>
-      <div class="prog-wrap" aria-hidden="true"><div class="prog-clock">🕒</div><div class="prog-track"><div class="prog-fill" style="width:${p}%"></div></div></div>
-      <div class="q-wrap"><div class="q-bulb">📘</div><p class="q">${f(q)}</p></div>`;
-    const sol=document.createElement('div');sol.className='x col';sol.style.display='none';
-    sol.innerHTML='<b style="color:#8ff5c3">الحل النموذجي:</b><br>'+f(ans);
-    m.append(sol);
-    btn('إظهار الحل النموذجي',()=>{sol.style.display='block';play([660,880])},'secondary');
-    btn(i+1<L.length?'التالي':'إنهاء الجولة',()=>{i++;i<L.length?ask():end()},'go');
-    const backBtn=btn('↩️ رجوع للقائمة',()=>{confirmSheet('تطلع من الجولة؟','بتروح نقاطك الحالية في هذه الجولة.','موافق','إلغاء',home)});
-    backBtn.type='button';
-    scrollTo(0,0);return;
-  }
   const [q,o,x,isTF]=row,all=o.split('|');
   m.innerHTML=`
     <div class="bar"><span>⭐ ${pts}</span><span>${i+1}/${L.length}</span><span>${'❤️'.repeat(hp)}</span></div>
