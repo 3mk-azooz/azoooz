@@ -60,7 +60,7 @@ bdi{unicode-bidi:isolate}
 .player-info{display:flex;align-items:center;gap:11px;min-width:0;cursor:pointer;flex:1}
 .avatar{
   width:46px;height:46px;border-radius:50%;flex:0 0 auto;
-  display:grid;place-items:center;font-size:1.5rem;
+  display:flex;align-items:center;justify-content:center;line-height:1;font-size:1.5rem;
   background:linear-gradient(145deg,#33499e,#1b2556);
   border:2.5px solid rgba(175,196,255,.55);
   overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.35);
@@ -226,14 +226,14 @@ input:focus{outline:none;border-color:#8fb0ff}
 .lb-row.rank-2{border:2px solid var(--silver);background:linear-gradient(135deg,rgba(203,214,236,.15),rgba(24,33,72,.92))}
 .lb-row.rank-3{border:2px solid var(--bronze);background:linear-gradient(135deg,rgba(217,138,78,.16),rgba(24,33,72,.92))}
 .lb-rank{flex:0 0 auto;min-width:2.2rem;text-align:center;font-weight:900;font-size:1.15rem}
-.lb-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);overflow:hidden;flex:0 0 auto}
+.lb-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;font-size:1.25rem;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);overflow:hidden;flex:0 0 auto}
 .lb-av img{width:100%;height:100%;object-fit:cover}
 .lb-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;text-align:start}
 .lb-pts{flex:0 0 auto;font-weight:900;color:#ffe285;white-space:nowrap}
 
 /* Avatar picker & profile */
 .preset-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0}
-.preset-btn{margin:0;padding:8px 0;font-size:1.45rem;border-radius:14px;background:rgba(13,20,48,.75);border:1.5px solid var(--line)}
+.preset-btn{display:flex;align-items:center;justify-content:center;line-height:1;margin:0;padding:8px 0;font-size:1.45rem;border-radius:14px;background:rgba(13,20,48,.75);border:1.5px solid var(--line)}
 .preset-btn.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,209,71,.35)}
 .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}
 .stat-box{background:rgba(12,19,48,.7);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
@@ -547,8 +547,30 @@ function home(){
     if(section==='play'){
       const box=document.createElement('section');box.className='panel';
       box.innerHTML='<h2>🎮 اختر مادة اللعب</h2><p>تبدأ بـ 10 نقاط مع 7 قلوب، وكل خطأ ينقص نقطة (الحد الأدنى 4).</p>';
-      const bMath=document.createElement('button');bMath.className='go';bMath.textContent='رياضيات (35 سؤال)';
-      bMath.onclick=()=>{playMsg='';start('الكامل',[...M,...tf(T)],7)};
+      const bMath=document.createElement('button');bMath.className='go';bMath.textContent='رياضيات (اختر القسم)';
+      bMath.onclick=()=>{
+        playMsg='';
+        const sub=document.createElement('div');sub.className='x col';sub.style.marginTop='10px';
+        sub.innerHTML='<div style="font-weight:800;margin-bottom:6px;color:#ffe285">اختر جزء الرياضيات:</div>';
+        const parts=[
+          ['الصفحات 1–2 (الأسئلة 1–17)',()=>start('جزء 1-17',M.slice(0,17),7)],
+          ['الصفحات 3–4 (الأسئلة 18–25)',()=>start('جزء 18-25',M.slice(17,25),7)],
+          ['صح وخطأ (10)',()=>start('صح وخطأ',tf(T),7)],
+          ['الكل (عليه النقاط)',()=>start('الكامل',[...M,...tf(T)],7)]
+        ];
+        parts.forEach(([lbl,fn],idx)=>{
+          const pb=document.createElement('button');
+          pb.type='button';
+          pb.textContent=lbl;
+          if(idx===parts.length-1)pb.className='go';
+          pb.onclick=fn;
+          sub.append(pb);
+        });
+        const oldSub=box.querySelector('.math-parts-box');
+        if(oldSub)oldSub.remove();
+        sub.classList.add('math-parts-box');
+        box.insertBefore(sub,msgEl);
+      };
       box.append(bMath);
 
       const bEng=document.createElement('button');bEng.className='soon';
