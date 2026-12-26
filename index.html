@@ -382,7 +382,7 @@ syncSoundFab();
 
 function play(notes,type='sine'){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();notes.forEach((hz,k)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+k*.11;o.type=type;o.frequency.value=hz;g.gain.setValueAtTime(type==='sine'?.25:.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 
-const m=document.getElementById('m');let L,i,hp,pts,run,wrong,help,name,section='play',playMsg='';
+const m=document.getElementById('m');let L,i,hp,pts,run,wrong,help,name,section='board';
 const math=s=>s.replace(/\^\{(.*?)\}/g,'<sup>$1</sup>').replace(/_\{(.*?)\}/g,'<sub>$1</sub>');
 const f=s=>s.replace(/\\Rightarrow/g,'⇒').replace(/\$(.*?)\$/g,(_,a)=>'<bdi dir="ltr">'+math(a)+'</bdi>');
 const mix=a=>{a=[...a];for(let k=a.length;k>1;){const j=Math.random()*k--|0;[a[k],a[j]]=[a[j],a[k]]}return a};
@@ -437,8 +437,8 @@ async function loadBoard(){
   try{
     const raw=await get('scores')||{};
     boardEntries=Object.entries(raw).map(([id,v])=>({
-      id,name:String(v&&v.name||'لاعب').slice(0,20),score:Number(v&&v.score||0),time:Number(v&&v.time)||0
-    })).sort((a,b)=>b.score-a.score||(a.time||1e9)-(b.time||1e9));
+      id,name:String(v&&v.name||'لاعب').slice(0,20),time:Number(v&&v.best)||0
+    })).filter(r=>r.time>0).sort((a,b)=>a.time-b.time);
     if(boardEntries.length && boardEntries[0].id===uid){
       stats.firsts=Math.max(stats.firsts||0,1);
     }
@@ -459,28 +459,25 @@ function drawBoard(){
     const isMe=r.id===uid;
     avWrap.innerHTML=avatarHtml(isMe?avatar:'🧑‍🎓','lb-av',getRingClass(k));
     const nm=document.createElement('span');nm.className='lb-name';nm.textContent=r.name;
-    const pt=document.createElement('span');pt.className='lb-pts';pt.textContent=r.score+' نقطة'+(r.time?' • '+r.time+' ث':'');
+    const pt=document.createElement('span');pt.className='lb-pts';pt.textContent='⏱ '+clock(r.time);
     d.append(rk,avWrap.firstElementChild,nm,pt);
     d.onclick=()=>openProfile(r,k+1);
     el.append(d);
   });
 }
 
-let t0=0;
-async function save(score,el){
-  const time=Math.max(1,Math.round((Date.now()-t0)/1000));
+let t0=0,t1=0;
+const clock=t=>Math.floor(t/60)+':'+(t%60<10?'0':'')+(t%60).toFixed(1);
+async function save(time,el){
   try{
     const old=await get('scores/'+uid);
-    if(!old||score>old.score||(score===old.score&&time<(old.time||1e9))){
-      const put=data=>fetch(url('scores/'+uid),{method:'PUT',body:JSON.stringify(data)});
-      const base={name:nick||'لاعب',score};
-      let r=await put({...base,time});
-      if(!r.ok)r=await put(base);
+    if(!old||!old.best||time<old.best){
+      const r=await fetch(url('scores/'+uid),{method:'PUT',body:JSON.stringify({name:nick||'لاعب',score:10,best:time})});
       if(!r.ok)throw 0;
-    }
-    el.textContent='انحفظت مشاركتك. اللوحة تعرض أفضل نتيجة لك.';
+      el.textContent='وقتك '+clock(time)+' انحفظ في الصدارة.';
+    }else el.textContent='وقتك '+clock(time)+'، وأفضل وقت لك '+clock(old.best)+'.';
     loadBoard();
-  }catch(e){el.textContent='ما انحفظت النتيجة. تأكد من النت وصوّر الشاشة.'}
+  }catch(e){el.textContent='وقتك '+clock(time)+' بس ما انحفظ. تأكد من النت وصوّر الشاشة.'}
 }
 
 const SVG_TROPHY=`<svg viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff099"/><stop offset="55%" stop-color="#ffbe1a"/><stop offset="100%" stop-color="#c97700"/></linearGradient></defs><path d="M18 12h28v14c0 9-6 15-14 15s-14-6-14-15V12z" fill="url(#g1)" stroke="#fff3c4" stroke-width="2"/><path d="M18 16H10c0 10 4 15 9 16M46 16h8c0 10-4 15-9 16" fill="none" stroke="#ffd24c" stroke-width="4" stroke-linecap="round"/><rect x="28" y="41" width="8" height="9" rx="2" fill="#e09400"/><rect x="20" y="50" width="24" height="7" rx="3" fill="url(#g1)"/></svg>`;
@@ -502,7 +499,7 @@ function openProfile(entry,rank){
         </div>
       </div>
       <div class="stats-grid">
-        <div class="stat-box"><div class="stat-val">${entry.score}</div><div class="stat-lbl">مجموع النقاط</div></div>
+        <div class="stat-box"><div class="stat-val">${entry.time?clock(entry.time):'-'}</div><div class="stat-lbl">أفضل وقت</div></div>
         <div class="stat-box"><div class="stat-val">#${rank||'-'}</div><div class="stat-lbl">الترتيب الحالي</div></div>
         <div class="stat-box"><div class="stat-val">${isMe?stats.plays:1}</div><div class="stat-lbl">الاختبارات الملعوبة</div></div>
         <div class="stat-box"><div class="stat-val">${isMe?stats.firsts:(rank===1?1:0)}</div><div class="stat-lbl">مرات المركز الأول</div></div>
@@ -565,7 +562,7 @@ function openProfile(entry,rank){
 
 function home(){
   const myIdx=(boardEntries||[]).findIndex(r=>r.id===uid);
-  const myScore=myIdx>=0?boardEntries[myIdx].score:0;
+  const myTime=myIdx>=0?boardEntries[myIdx].time:0;
   const myRing=myIdx>=0?getRingClass(myIdx):'';
   m.innerHTML=`
     <header class="hero">
@@ -581,7 +578,7 @@ function home(){
           ${avatarHtml(avatar,'avatar',myRing)}
           <div style="min-width:0">
             <div class="player-name">${esc(nick)}</div>
-            <div class="player-sub">${myIdx>=0?`الترتيب #${myIdx+1} • ${myScore} نقطة`:'اضغط لعرض ملفك'}</div>
+            <div class="player-sub">${myIdx>=0?`الترتيب #${myIdx+1} • ⏱ ${clock(myTime)}`:'اضغط لعرض ملفك'}</div>
           </div>
         </div>
         <button type="button" class="edit-btn" id="editProfBtn">✏️ تعديل</button>
@@ -595,13 +592,13 @@ function home(){
         <div class="hub-desc">شوف المتصدرين</div>
         <div class="hub-go">‹</div>
       </button>
-      <button type="button" class="hub-card green ${section==='train'?'active':''}" id="tabTrain">
+      <button type="button" class="hub-card green " id="tabTrain">
         <div class="hub-art">${SVG_CAP}</div>
         <div class="hub-title">تدريب</div>
         <div class="hub-desc">تدرب وطور نفسك</div>
         <div class="hub-go">‹</div>
       </button>
-      <button type="button" class="hub-card orange ${section==='play'?'active':''}" id="tabPlay">
+      <button type="button" class="hub-card orange " id="tabPlay">
         <div class="hub-art">${SVG_PAD}</div>
         <div class="hub-title">اللعب</div>
         <div class="hub-desc">ابدأ التحدي الآن</div>
@@ -612,80 +609,14 @@ function home(){
     <div id="sectionArea"></div>
   `;
 
-  const openMe=()=>openProfile({id:uid,name:nick,score:myScore},myIdx>=0?myIdx+1:null);
+  const openMe=()=>openProfile({id:uid,name:nick,time:myTime},myIdx>=0?myIdx+1:null);
   document.getElementById('openMyProfile').onclick=openMe;
   document.getElementById('editProfBtn').onclick=openMe;
 
   const area=document.getElementById('sectionArea');
   const renderSection=()=>{
     area.innerHTML='';
-    if(section==='play'){
-      const box=document.createElement('section');box.className='panel';
-      box.innerHTML='<h2>🎮 اختر مادة اللعب</h2><p>تبدأ بـ 10 نقاط مع 6 قلوب، وكل خطأ ينقص نقطة (الحد الأدنى 4).</p>';
-      const bMath=document.createElement('button');bMath.className='go';bMath.textContent='رياضيات (اختر القسم)';
-      bMath.onclick=()=>{
-        playMsg='';
-        const sub=document.createElement('div');sub.className='x col';sub.style.marginTop='10px';
-        sub.innerHTML='<div style="font-weight:800;margin-bottom:6px;color:#ffe285">اختر جزء الرياضيات:</div>';
-        const parts=[
-          ['الصفحات 1–2 (الأسئلة 1–17)','جزء 1-17',M.slice(0,17),false],
-          ['الصفحات 3–4 (الأسئلة 18–25)','جزء 18-25',M.slice(17,25),false],
-          ['صح وخطأ (10)','صح وخطأ',tf(T),false],
-          ['الكل (عليه النقاط)','الكامل',[...M,...tf(T)],true]
-        ];
-        parts.forEach(([lbl,key,list,isFull],idx)=>{
-          const pb=document.createElement('button');
-          pb.type='button';
-          pb.textContent=lbl;
-          if(idx===parts.length-1)pb.className='go';
-          pb.onclick=()=>start(key,list,6);
-          sub.append(pb);
-        });
-        const oldSub=box.querySelector('.math-parts-box');
-        if(oldSub)oldSub.remove();
-        sub.classList.add('math-parts-box');
-        box.insertBefore(sub,msgEl);
-      };
-      box.append(bMath);
-
-      const bEng=document.createElement('button');bEng.className='soon';
-      bEng.innerHTML='إنجليزي <span class="soon-tag">قريباً</span>';
-      bEng.onclick=()=>{playMsg='اختبار الإنجليزي قريباً.';renderMsg()};
-      box.append(bEng);
-
-      const bChem=document.createElement('button');bChem.className='soon';
-      bChem.innerHTML='كيمياء <span class="soon-tag">قريباً</span>';
-      bChem.onclick=()=>{playMsg='اختبار الكيمياء قريباً.';renderMsg()};
-      box.append(bChem);
-
-      const msgEl=document.createElement('p');msgEl.id='playMsg';msgEl.style.marginTop='8px';
-      box.append(msgEl);
-      const renderMsg=()=>{msgEl.textContent=playMsg};
-      renderMsg();
-      area.append(box);
-    }else if(section==='train'){
-      const box=document.createElement('section');box.className='panel';
-      box.innerHTML='<div class="panel-head"><h2>🎓 تدريب المواد</h2></div><p>اختر المادة للمذاكرة ومراجعة الحلول النموذجية (35 سؤال محلول).</p>';
-
-      const bSheet=document.createElement('button');bSheet.className='go';bSheet.textContent='📄 رياضيات — ورقة الأسئلة';
-      bSheet.onclick=openSheet;box.append(bSheet);
-      const bMathGuide=document.createElement('button');bMathGuide.textContent='📘 مراجعة الحلول';
-      bMathGuide.onclick=openMathStudy;box.append(bMathGuide);
-
-      const bEng=document.createElement('button');bEng.className='soon';
-      bEng.innerHTML='إنجليزي <span class="soon-tag">قريباً</span>';
-      bEng.onclick=()=>{const p=box.querySelector('#trMsg');if(p)p.textContent='تدريب الإنجليزي قريباً.'};
-      box.append(bEng);
-
-      const bChem=document.createElement('button');bChem.className='soon';
-      bChem.innerHTML='كيمياء <span class="soon-tag">قريباً</span>';
-      bChem.onclick=()=>{const p=box.querySelector('#trMsg');if(p)p.textContent='تدريب الكيمياء قريباً.'};
-      box.append(bChem);
-
-      const trMsg=document.createElement('p');trMsg.id='trMsg';trMsg.style.marginTop='8px';
-      box.append(trMsg);
-      area.append(box);
-    }else{
+    {
       const box=document.createElement('section');box.className='panel';
       box.innerHTML='<div class="panel-head"><h2>🏆 الصدارة</h2></div><div id="lb"></div>';
       area.append(box);
@@ -693,30 +624,13 @@ function home(){
     }
   };
 
-  document.getElementById('tabBoard').onclick=()=>{section='board';playMsg='';home()};
-  document.getElementById('tabTrain').onclick=()=>{section='train';playMsg='';home()};
-  document.getElementById('tabPlay').onclick=()=>{section='play';home()};
+  document.getElementById('tabBoard').onclick=()=>{section='board';home()};
+  document.getElementById('tabTrain').onclick=()=>{trainSubjects()};
+  document.getElementById('tabPlay').onclick=()=>{playSubjects()};
   renderSection();
   loadBoard();
 }
 
-
-function openMathStudy(){
-  const mcqCards=M.map((item,idx)=>`<div class="x col"><b>${idx+1}. ${f(item[0])}</b><br><span style="color:#8ff5c3">الإجابة: ${f(item[1].split('|')[0])}</span><br><span class="player-sub">التوضيح: ${f(item[2])}</span></div>`).join('');
-  const tfCards=T.map((item,idx)=>`<div class="x col"><b>${idx+1}. ${f(item[0])}</b><br><span style="color:#ffe285">الحكم: ${item[1]?'✓ صح':'✗ خطأ'}</span><br><span class="player-sub">التوضيح: ${f(item[2])}</span></div>`).join('');
-  m.innerHTML=`
-    <section class="panel">
-      <div class="panel-head"><h2>📘 مذاكرة الرياضيات (35 سؤال محلول)</h2><button type="button" class="edit-btn" id="backTrainBtn">رجوع</button></div>
-      <p>بنك الأسئلة الشامل — ثالث ثانوي (ف1)، النسخة المحلولة بالكامل.</p>
-      <h2>أولاً: اختيار من متعدد (25)</h2>${mcqCards}
-      <h2>ثانياً: صح أو خطأ (10)</h2>${tfCards}
-      <button type="button" class="go" id="startQuizFromStudy">ابدأ اختبار الرياضيات الآن</button>
-    </section>
-  `;
-  document.getElementById('backTrainBtn').onclick=()=>{section='train';home()};
-  document.getElementById('startQuizFromStudy').onclick=()=>start('الكامل',[...M,...tf(T)],6);
-  scrollTo(0,0);
-}
 
 // ترتيب الخيارات مثل الورقة الأصلية
 const ORD='0123 0123 0123 0123 1023 1023 1023 1023 1023 0123 1023 1023 1203 1203 1203 1230 1023 0123 0123 0123 1230 1230 1023 1203 0123'.split(' ');
@@ -726,7 +640,7 @@ function openSheet(){
   let big=false;
   m.innerHTML=`<div class="paper-toolbar"><button type="button" class="edit-btn" id="shBack">رجوع</button><button type="button" class="edit-btn" id="shZoom">🔍 تكبير</button><button type="button" class="edit-btn" id="shClear">مسح الإجابات</button></div><div class="ex" id="ex"></div>`;
   const ex=document.getElementById('ex');
-  document.getElementById('shBack').onclick=()=>{section='train';home()};
+  document.getElementById('shBack').onclick=trainSubjects;
   document.getElementById('shZoom').onclick=e=>{big=!big;e.target.textContent=big?'🔍 تصغير':'🔍 تكبير';ex.querySelectorAll('.sp').forEach(x=>x.style.width=big?'220%':'100%')};
   const draw=()=>{
     ex.innerHTML='';
@@ -760,6 +674,39 @@ function openSheet(){
   draw();scrollTo(0,0);
 }
 
+function subPage(title,sub,back,items){
+  m.innerHTML=`<section class="panel"><div class="panel-head"><h2>${title}</h2><button type="button" class="edit-btn" id="subBack">رجوع</button></div><p>${sub}</p></section>`;
+  document.getElementById('subBack').onclick=back;
+  const box=m.firstElementChild;
+  items.forEach(([html,fn,c])=>box.append(btn(html,fn,c)));
+  scrollTo(0,0);
+}
+function playSubjects(){
+  const soon=name=>()=>{m.querySelector('p').textContent='اختبار '+name+' قريباً.'};
+  subPage('🎮 اختر المادة','وش تبي تلعب؟',home,[
+    ['رياضيات',playMath,'go'],
+    ['إنجليزي <span class="soon-tag">قريباً</span>',soon('الإنجليزي'),'soon'],
+    ['كيمياء <span class="soon-tag">قريباً</span>',soon('الكيمياء'),'soon']
+  ]);
+}
+function trainSubjects(){
+  const soon=name=>()=>{m.querySelector('p').textContent='تدريب '+name+' قريباً.'};
+  subPage('🎓 تدريب المواد','اختر المادة وحل الورقة على راحتك.',home,[
+    ['رياضيات',openSheet,'go'],
+    ['إنجليزي <span class="soon-tag">قريباً</span>',soon('الإنجليزي'),'soon'],
+    ['كيمياء <span class="soon-tag">قريباً</span>',soon('الكيمياء'),'soon']
+  ]);
+}
+function playMath(){
+  const part=(label,key,list,c)=>[label,()=>start(key,list,3),c];
+  subPage('📐 أقسام الرياضيات','تبدأ بـ 3 قلوب، وكل خطأ ينقص قلب. في «الكل» تدخل الصدارة إذا خلصت الأسئلة، والأسرع هو الأول.',playSubjects,[
+    part('الأسئلة 1–17','جزء 1-17',M.slice(0,17)),
+    part('الأسئلة 18–25','جزء 18-25',M.slice(17,25)),
+    part('صح وخطأ (10)','صح وخطأ',tf(T)),
+    part('الكل (عليه النقاط)','الكامل',[...M,...tf(T)],'go')
+  ]);
+}
+
 function start(n,l,h){
   play([440,554,659]);t0=Date.now();name=n;L=mix(l);i=run=0;pts=10;hp=h;help=2;wrong=[];
   stats.plays=(stats.plays||0)+1;
@@ -785,6 +732,7 @@ function ask(){
     const h=btn('💡 احذف إجابتين ('+help+')',()=>{help--;h.remove();play([900,600,400],'triangle');mix(bs.filter(b=>!b.ok)).slice(0,2).forEach(b=>{b.disabled=true;b.classList.add('gone')})},'secondary');
   }
   function pick(ok,b){
+    if(i===L.length-1)t1=Date.now();
     [...m.querySelectorAll('button')].forEach(z=>{z.disabled=true;if(z.ok)z.className='ok'});
     let ended=false;
     if(ok){
@@ -814,7 +762,7 @@ function ask(){
 }
 
 function end(){
-  const answered=i+1;
+  const answered=Math.min(i+1,L.length);
   const correctCount=Math.max(0,answered-wrong.length);
   best(name,pts);
   setTimeout(()=>play(hp>0?[523,659,784,659,784,1047]:[392,330,262,196],'triangle'),250);
@@ -822,11 +770,11 @@ function end(){
   m.innerHTML=`<section class="panel"><h1>${title}</h1><p>نقاطك: ${pts} من 10. أجبت صح على ${correctCount} من ${answered}.</p></section>`;
   if(name==='الكامل'){
     const d=document.createElement('p');d.className='x col';m.append(d);
-    if(DBURL){d.textContent='جاري الحفظ...';save(pts,d)}
-    else d.textContent='📸 '+nick+' جمع '+pts+' نقطة. صوّر الشاشة وتحدى أصحابك.';
+    if(hp>0&&answered===L.length){d.textContent='جاري الحفظ...';save(Math.max(.1,Math.round((t1-t0)/100)/10),d)}
+    else d.textContent='لازم تخلص كل الأسئلة عشان تدخل الصدارة.';
   }
   if(wrong.length){
-    btn('أعد أسئلتي الخاطئة',()=>start('المراجعة',wrong,5),'go');
+    btn('أعد أسئلتي الخاطئة',()=>start('المراجعة',wrong,3),'go');
     m.insertAdjacentHTML('beforeend','<h2>راجع أخطاءك</h2>'+wrong.map(w=>`<p class="x col">${f(w[0])}<br><b>${f(w[1].split('|')[0])}</b><br>${f(w[2])}</p>`).join(''));
   }
   btn('القائمة الرئيسية',home);
