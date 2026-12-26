@@ -251,6 +251,44 @@ input:focus{outline:none;border-color:#8fb0ff}
   cursor:pointer;
 }
 .sound-fab:hover{transform:translateY(-2px)}
+
+/* Paper (Worksheet) Mode */
+.paper-sheet{
+  background:linear-gradient(180deg,rgba(246,249,255,.97),rgba(232,238,252,.96));
+  color:#141b36;border:2px solid rgba(173,194,255,.65);border-radius:20px;
+  padding:16px 14px;margin:12px 0;box-shadow:0 16px 38px rgba(4,7,22,.45);
+}
+.paper-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-bottom:2px solid #2b3c7a;padding-bottom:10px;margin-bottom:12px;
+}
+.paper-head h2{margin:0;color:#111938;font-size:1.15rem}
+.paper-meta{font-size:.84rem;color:#415080;font-weight:700}
+.paper-q{
+  background:#fff;border:1.5px solid #cbd5f0;border-radius:14px;
+  padding:12px;margin:10px 0;
+}
+.paper-q-title{font-weight:900;color:#111938;margin-bottom:8px;font-size:1rem}
+.paper-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:460px){.paper-opts{grid-template-columns:1fr}}
+.paper-opt{
+  margin:0;padding:10px 12px;border-radius:12px;font-size:.94rem;font-weight:800;
+  background:#f3f6ff;color:#162044;border:1.5px solid #b8c6eb;box-shadow:none;
+}
+.paper-opt:hover:not(:disabled){background:#e4ebff;border-color:#4d7cff}
+.paper-opt.ok{background:#d7f7e7;border-color:#159c5e;color:#0a5c36}
+.paper-opt.no{background:#ffe0e4;border-color:#d9384a;color:#7a111d}
+.paper-opt.gone{opacity:.25}
+.paper-note{
+  margin-top:8px;padding:8px 10px;border-radius:10px;font-size:.88rem;font-weight:700;
+  background:#eef2ff;color:#1d2b5c;border-right:4px solid #4d7cff;
+}
+.paper-note.err{background:#fff0f2;color:#7a111d;border-right-color:#d9384a}
+.mode-picker{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;
+}
+.mode-picker button{margin:0}
+
 </style></head><body>
 <main id="m"></main>
 <button id="soundFab" class="sound-fab" type="button" aria-label="تبديل الصوت"></button>
@@ -553,17 +591,31 @@ function home(){
         const sub=document.createElement('div');sub.className='x col';sub.style.marginTop='10px';
         sub.innerHTML='<div style="font-weight:800;margin-bottom:6px;color:#ffe285">اختر جزء الرياضيات:</div>';
         const parts=[
-          ['الصفحات 1–2 (الأسئلة 1–17)',()=>start('جزء 1-17',M.slice(0,17),7)],
-          ['الصفحات 3–4 (الأسئلة 18–25)',()=>start('جزء 18-25',M.slice(17,25),7)],
-          ['صح وخطأ (10)',()=>start('صح وخطأ',tf(T),7)],
-          ['الكل (عليه النقاط)',()=>start('الكامل',[...M,...tf(T)],7)]
+          ['الصفحات 1–2 (الأسئلة 1–17)','جزء 1-17',M.slice(0,17),false],
+          ['الصفحات 3–4 (الأسئلة 18–25)','جزء 18-25',M.slice(17,25),false],
+          ['صح وخطأ (10)','صح وخطأ',tf(T),false],
+          ['الكل (عليه النقاط)','الكامل',[...M,...tf(T)],true]
         ];
-        parts.forEach(([lbl,fn],idx)=>{
+        parts.forEach(([lbl,key,list,isFull],idx)=>{
           const pb=document.createElement('button');
           pb.type='button';
           pb.textContent=lbl;
           if(idx===parts.length-1)pb.className='go';
-          pb.onclick=fn;
+          pb.onclick=()=>{
+            const oldMp=box.querySelector('.mode-picker-box');
+            if(oldMp)oldMp.remove();
+            const mp=document.createElement('div');
+            mp.className='x col mode-picker-box';
+            mp.style.marginTop='8px';
+            mp.innerHTML=`<div style="font-weight:800;margin-bottom:6px;color:#8ff5c3">اختر طريقة الحل لـ (${lbl}):</div>
+              <div class="mode-picker">
+                <button type="button" class="secondary" id="modeElec">📱 إلكتروني</button>
+                <button type="button" class="go" id="modePaper">📄 ورقي</button>
+              </div>`;
+            mp.querySelector('#modeElec').onclick=()=>start(key,list,7);
+            mp.querySelector('#modePaper').onclick=()=>openPaper(key,lbl,list,isFull);
+            box.insertBefore(mp,msgEl);
+          };
           sub.append(pb);
         });
         const oldSub=box.querySelector('.math-parts-box');
@@ -643,6 +695,101 @@ function openMathStudy(){
   document.getElementById('backTrainBtn').onclick=()=>{section='train';home()};
   document.getElementById('startQuizFromStudy').onclick=()=>start('الكامل',S.flatMap(s=>s[1]),7);
   scrollTo(0,0);
+}
+
+function openPaper(key,label,list,isFull){
+  play([440,554,659]);
+  stats.plays=(stats.plays||0)+1;
+  try{localStorage.setItem('peak-stats',JSON.stringify(stats))}catch(e){}
+  let score=10,answered=0,correct=0,wrongList=[];
+  const total=list.length;
+
+  const renderPaper=()=>{
+    m.innerHTML=`
+      <div class="bar"><span>⭐ ${score}</span><span>${answered}/${total}</span><span>📄 ورقي</span></div>
+      <section class="paper-sheet">
+        <div class="paper-head">
+          <div>
+            <h2>${label}</h2>
+            <div class="paper-meta">أجب مباشرة من الورقة — الحل يظهر بعد الضغط</div>
+          </div>
+          <button type="button" class="edit-btn" id="paperBackBtn">رجوع</button>
+        </div>
+        <div id="paperList"></div>
+        <button type="button" class="go" id="paperFinishBtn" style="margin-top:14px">إنهاء الورقة وعرض النتيجة</button>
+      </section>
+    `;
+    document.getElementById('paperBackBtn').onclick=()=>{
+      if(!answered){home();return}
+      confirmSheet('تطلع من الورقة؟','بتروح نقاطك الحالية في هذه الورقة.','موافق','إلغاء',home);
+    };
+    const listEl=document.getElementById('paperList');
+    list.forEach((row,idx)=>{
+      const [q,o,x,isTF]=row;
+      const opts=mix(o.split('|'));
+      const rightAns=o.split('|')[0];
+      const card=document.createElement('div');
+      card.className='paper-q';
+      card.id='pq-'+idx;
+      card.innerHTML=`<div class="paper-q-title">${idx+1}. ${f(q)}</div><div class="paper-opts"></div>`;
+      const optsBox=card.querySelector('.paper-opts');
+      let done=false;
+      opts.forEach(optText=>{
+        const ob=document.createElement('button');
+        ob.type='button';
+        ob.className='paper-opt';
+        ob.innerHTML=f(optText);
+        ob.onclick=()=>{
+          if(done)return;
+          done=true;
+          answered++;
+          const ok=optText===rightAns;
+          [...optsBox.children].forEach(btnEl=>{
+            btnEl.disabled=true;
+            if(btnEl.dataset.val===rightAns)btnEl.classList.add('ok');
+          });
+          const note=document.createElement('div');
+          if(ok){
+            correct++;
+            ob.classList.add('ok');
+            note.className='paper-note';
+            note.innerHTML='✅ صحيح — '+f(x);
+            play([660,988]);
+          }else{
+            ob.classList.add('no');
+            score=Math.max(4,score-1);
+            wrongList.push(row);
+            note.className='paper-note err';
+            note.innerHTML='❌ خطأ — الصحيح: <b>'+f(rightAns)+'</b> | '+f(x);
+            play([220,160],'sawtooth');
+          }
+          card.append(note);
+          document.querySelector('.bar').innerHTML=`<span>⭐ ${score}</span><span>${answered}/${total}</span><span>📄 ورقي</span>`;
+          const nextCard=document.getElementById('pq-'+(idx+1));
+          if(nextCard)nextCard.scrollIntoView({behavior:'smooth',block:'nearest'});
+        };
+        ob.dataset.val=optText;
+        optsBox.append(ob);
+      });
+      listEl.append(card);
+    });
+
+    document.getElementById('paperFinishBtn').onclick=()=>{
+      best(key,score);
+      m.innerHTML=`<section class="panel"><h1>نتيجة الورقة</h1><p>نقاطك: ${score} من 10. أجبت صح على ${correct} من ${total}.</p></section>`;
+      if(isFull){
+        const d=document.createElement('p');d.className='x col';m.append(d);
+        if(DBURL){d.textContent='جاري الحفظ...';save(score,d)}
+      }
+      if(wrongList.length){
+        m.insertAdjacentHTML('beforeend','<h2>راجع أخطاءك</h2>'+wrongList.map(w=>`<p class="x col">${f(w[0])}<br><b>${f(w[1].split('|')[0])}</b><br>${f(w[2])}</p>`).join(''));
+      }
+      btn('القائمة الرئيسية',home);
+      scrollTo(0,0);
+    };
+    scrollTo(0,0);
+  };
+  renderPaper();
 }
 
 function start(n,l,h){
