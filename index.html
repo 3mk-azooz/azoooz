@@ -784,12 +784,14 @@ function ask(){
     const d=document.createElement('p');d.className='x col';d.setAttribute('role','status');
     d.innerHTML=(ok?(run>2?'🔥 '+run+' متتالية! ':'✅ أحسنت. '):'❌ مو صحيحة. ')+f(x);
     m.append(d);
-    const nextLbl=ended?'إنهاء الجولة':'التالي';
-    btn(nextLbl,()=>{
+    d.scrollIntoView({block:'nearest'});
+    // ينتقل لحاله: الصح بسرعة، والغلط يعطيك وقت تشوف الصحيح
+    setTimeout(()=>{
+      if(!d.isConnected)return;
       if(ended){end();return}
       i++;
       i<L.length?ask():end();
-    },'go').scrollIntoView({block:'nearest'});
+    },ok?900:2500);
   }
   addNav(m.querySelector('.bar'),full()?'بتطلع من الجولة وما بينحسب وقتك.':'بتطلع من الجولة.',playMath);
   scrollTo(0,0);
