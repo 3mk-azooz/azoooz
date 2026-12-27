@@ -758,16 +758,18 @@ function playSubjects(){
   const soon=name=>()=>{m.querySelector('p').textContent='اختبار '+name+' قريباً.'};
   subPage('🎮 اختر المادة','وش تبي تلعب؟',home,[
     ['رياضيات',playMath,'go'],
-    ['إنجليزي <span class="soon-tag">قريباً</span>',soon('الإنجليزي'),'soon'],
-    ['كيمياء',playChem,'go']
+    
+    ['كيمياء',playChem,'go'],
+    ['إنجليزي <span class="soon-tag">قريباً</span>',soon('الإنجليزي'),'soon']
   ]);
 }
 function trainSubjects(){
   const soon=name=>()=>{m.querySelector('p').textContent='تدريب '+name+' قريباً.'};
   subPage('🎓 تدريب المواد','اختر المادة وحل الورقة على راحتك.',home,[
     ['رياضيات',openSheet,'go'],
-    ['إنجليزي <span class="soon-tag">قريباً</span>',soon('الإنجليزي'),'soon'],
-    ['كيمياء',openChemSheet,'go']
+    
+    ['كيمياء',openChemSheet,'go'],
+    ['إنجليزي <span class="soon-tag">قريباً</span>',soon('الإنجليزي'),'soon']
   ]);
 }
 function playMath(){
