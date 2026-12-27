@@ -766,7 +766,7 @@ function ask(){
       <div class="q-bulb">💡</div>
       <p class="q">${f(q)}</p>
     </div>`;
-  const bs=mix(all).map(t=>{const b=btn(f(t),()=>pick(t===all[0],b));b.ok=t===all[0];return b});
+  const bs=(isTF?['✓ صح','✗ خطأ']:mix(all)).map(t=>{const b=btn(f(t),()=>pick(t===all[0],b));b.ok=t===all[0];return b});
   if(!isTF&&help){
     const h=btn('💡 احذف إجابتين ('+help+')',()=>{help--;h.remove();play([900,600,400],'triangle');mix(bs.filter(b=>!b.ok)).slice(0,2).forEach(b=>{b.disabled=true;b.classList.add('gone')})},'secondary');
   }
