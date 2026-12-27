@@ -746,6 +746,27 @@ function openChemSheet(){
   document.getElementById('shClear').onclick=()=>confirmSheet('تمسح الإجابات؟','ترجع الورقة فاضية.','امسح','إلغاء',draw);
   draw();scrollTo(0,0);
 }
+// قفل الكيمياء: ينفتح مرة ويبقى مفتوح على نفس الجهاز
+let unlocked=false;
+try{unlocked=localStorage.getItem('peak-chem')==='1'}catch(e){}
+try{unlocked=unlocked||document.cookie.includes('peak-chem=1')}catch(e){}
+function unlock(){
+  unlocked=true;
+  try{localStorage.setItem('peak-chem','1')}catch(e){}
+  try{cookie('peak-chem','1')}catch(e){}
+}
+function locked(go,back){
+  if(unlocked){go();return}
+  subPage('🔒 الكيمياء مقفلة','حط كلمة السر عشان تفتح.',back,[]);
+  const box=m.firstElementChild,input=document.createElement('input');
+  input.type='password';input.placeholder='كلمة السر';input.setAttribute('aria-label','كلمة السر');
+  const check=()=>{
+    if(input.value.trim().replace(/\s+/g,' ')==='عمي عزوز'){unlock();go()}
+    else{box.querySelector('p').textContent='❌ كلمة السر غلط، جرب مرة ثانية.';input.value='';input.focus()}
+  };
+  input.onkeydown=e=>{if(e.key==='Enter')check()};
+  box.append(input);box.append(btn('افتح',check,'go'));
+}
 function subPage(title,sub,back,items){
   slide();
   m.innerHTML=`<section class="panel"><div class="panel-head"><h2>${title}</h2></div><p>${sub}</p></section>`;
@@ -759,7 +780,7 @@ function playSubjects(){
   subPage('🎮 اختر المادة','وش تبي تلعب؟',home,[
     ['رياضيات',playMath,'go'],
     
-    ['كيمياء',playChem,'go'],
+    [unlocked?'كيمياء':'كيمياء 🔒',()=>locked(playChem,playSubjects),'go'],
     ['إنجليزي <span class="soon-tag">قريباً</span>',soon('الإنجليزي'),'soon']
   ]);
 }
@@ -768,7 +789,7 @@ function trainSubjects(){
   subPage('🎓 تدريب المواد','اختر المادة وحل الورقة على راحتك.',home,[
     ['رياضيات',openSheet,'go'],
     
-    ['كيمياء',openChemSheet,'go'],
+    [unlocked?'كيمياء':'كيمياء 🔒',()=>locked(openChemSheet,trainSubjects),'go'],
     ['إنجليزي <span class="soon-tag">قريباً</span>',soon('الإنجليزي'),'soon']
   ]);
 }
