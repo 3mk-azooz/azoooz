@@ -343,6 +343,7 @@ main.enter{animation:enter .45s ease-out}
 .paper-toolbar{flex-wrap:wrap;gap:6px}
 .sp button.txt{border:1px dashed #7a8ab8;text-align:center;font-size:2.4cqw;white-space:pre-line;color:#1b365d}
 .sp button.txt.ok{background:#d5f2df;color:#0f6b3a;opacity:1}
+main button.done{background:#6b7280;color:#fff;box-shadow:none;border-color:#9ca3af}
 </style></head><body>
 <main id="m"></main>
 <button id="soundFab" class="sound-fab" type="button" aria-label="تبديل الصوت"></button>
@@ -470,7 +471,7 @@ function drawBoard(){
   const add=t=>{const d=document.createElement('p');d.className='x col';d.textContent=t;el.append(d)};
   if(!boardEntries)return add('اللوحة غير متاحة الآن أو قيد التحميل.');
   if(!boardEntries.length)return add('ما فيه نتائج للحين. كن أول المتصدرين.');
-  add('🏁 كيف تتصدر؟ العب رياضيات ← «الكل»، خلص الـ35 سؤال قبل ما تخلص قلوبك الثلاثة. الأسرع هو الأول.');
+  add('🏁 كيف تتصدر؟ العب علم الأرض ← «الكل»، خلص الـ24 سؤال قبل ما تخلص قلوبك الثلاثة. الأسرع هو الأول.');
   boardEntries.forEach((r,i)=>{
     const k=r.time?i:99;
     const d=document.createElement('div');
@@ -762,11 +763,11 @@ const E1=[["دراسة نشأة الكون وتطوره", "علم الكون|ع�
 function playEarth(){
   menu=playEarth;
   const part=(label,key,list,c)=>[label,()=>start(key,list,3),c];
-  subPage('🌍 أقسام علم الأرض','3 قلوب في «الكل» بس. ما يدخل الصدارة.',playSubjects,[
+  subPage('🌍 أقسام علم الأرض','3 قلوب في «الكل» بس، وهو اللي يدخل الصدارة.',playSubjects,[
     part('اختيار من متعدد (10)','أرض اختيار',E1),
     part('صح وخطأ (10)','أرض صح وخطأ',tf(ET)),
     part('أسئلة قصيرة (4)','أرض قصيرة',EW),
-    part('الكل (24)','أرض الكل',[...E1,...tf(ET),...EW],'go')
+    part('الكل (عليه الصدارة)','أرض الكل',[...E1,...tf(ET),...EW],'go')
   ]);
 }
 function subPage(title,sub,back,items){
@@ -780,7 +781,7 @@ function subPage(title,sub,back,items){
 function playSubjects(){
   const soon=name=>()=>{m.querySelector('p').textContent='اختبار '+name+' قريباً.'};
   subPage('🎮 اختر المادة','وش تبي تلعب؟',home,[
-    ['رياضيات',playMath,'go'],
+    ['رياضيات (انتهى)',playMath,'done'],
     ['علم الأرض',playEarth,'go'],
     
     ['كيمياء',playChem,'go'],
@@ -790,7 +791,7 @@ function playSubjects(){
 function trainSubjects(){
   const soon=name=>()=>{m.querySelector('p').textContent='تدريب '+name+' قريباً.'};
   subPage('🎓 تدريب المواد','اختر المادة وحل الورقة على راحتك.',home,[
-    ['رياضيات',openSheet,'go'],
+    ['رياضيات (انتهى)',openSheet,'done'],
     ['علم الأرض',()=>openChemSheet(ESHEET,'علم الأرض'),'go'],
     
     ['كيمياء',()=>openChemSheet(),'go'],
@@ -800,11 +801,11 @@ function trainSubjects(){
 function playMath(){
   menu=playMath;
   const part=(label,key,list,c)=>[label,()=>start(key,list,3),c];
-  subPage('📐 أقسام الرياضيات','تبدأ بـ 3 قلوب، وكل خطأ ينقص قلب. في «الكل» تدخل الصدارة إذا خلصت الأسئلة، والأسرع هو الأول.',playSubjects,[
+  subPage('📐 أقسام الرياضيات','اختبار الرياضيات انتهى، وتقدر تلعبه للمراجعة. ما يدخل الصدارة.',playSubjects,[
     part('الأسئلة 1–17','جزء 1-17',M.slice(0,17)),
     part('الأسئلة 18–25','جزء 18-25',M.slice(17,25)),
     part('صح وخطأ (10)','صح وخطأ',tf(T)),
-    part('الكل (عليه الصدارة)','الكامل',[...M,...tf(T)],'go')
+    part('الكل','الكامل',[...M,...tf(T)],'go')
   ]);
 }
 
@@ -891,7 +892,7 @@ function end(){
       :secs<240?'📖 راجع أحسن لك':'📚 رح ذاكر';
     m.insertAdjacentHTML('beforeend',`<p class="x col" style="text-align:center;font-weight:900;font-size:1.15rem">${msg}<br>⏱ حليتها في ${clock(Math.round(secs*10)/10)}</p>`);
   }
-  if(name==='الكامل'){
+  if(name==='أرض الكل'){
     const d=document.createElement('p');d.className='x col';m.append(d);
     if(hp>0&&answered===L.length){d.textContent='جاري الحفظ...';save(Math.max(.1,Math.round((t1-t0)/100)/10),d)}
     else d.textContent='لازم تخلص كل الأسئلة عشان تدخل الصدارة.';
